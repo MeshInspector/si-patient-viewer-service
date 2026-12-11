@@ -1,0 +1,18 @@
+micronaut:
+  application:
+    name: patient-viewer-service-test
+  security:
+    enabled: false
+  metrics:
+    enabled: false
+    export:
+      newrelic:
+        enabled: false
+      cloudwatch:
+        enabled: false
+
+aws:
+  region: us-east-1
+  access-key: test
+  secret-key: test
+

@@ -1,0 +1,14 @@
+.git
+.github
+.gradle
+.idea
+.junie
+.micronaut
+build
+terraform
+terraform-patient-viewer-files
+test-data-scripts
+*.md
+*.http
+build*.sh
+test-scripts

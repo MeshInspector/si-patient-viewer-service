@@ -1,0 +1,150 @@
+logger:
+  levels:
+    io.micronaut.security: INFO
+
+micronaut:
+  application:
+    name: patient-viewer-service
+  server:
+    default-content-type: application/json
+    cors:
+      enabled: true
+    configurations:
+      web:
+        allowed-origins:
+          - https://local.patientviewer.io:3000
+        allowed-methods: [ GET, POST, PUT, PATCH, DELETE, OPTIONS ]
+        allowed-headers: [ Authorization, Content-Type, X-Requested-With ]
+  metrics:
+    enabled: true
+    export:
+      newrelic:
+        enabled: true
+        apiKey: ${NEW_RELIC_LICENSE_KEY:}
+        serviceName: ${NEW_RELIC_APP_NAME:patient-viewer-api}
+        step: PT1M
+    binders: # Agent will send these metrics
+      jvm:
+        enabled: false
+      web:
+        enabled: false
+      uptime:
+        enabled: false
+      processor:
+        enabled: false
+      files:
+        enabled: false
+      logback:
+        enabled: false
+  router:
+    static-resources:
+      viewer-docs-public-res:
+        paths: classpath:META-INF/swagger/views/swagger-ui/res
+        mapping: /viewer-docs/public/res/**
+      viewer-docs-public-spec:
+        paths: classpath:META-INF/swagger
+        mapping: /viewer-docs/public/swagger/**
+      viewer-docs-public:
+        paths: classpath:META-INF/swagger/views/swagger-ui/public
+        mapping: /viewer-docs/public/**
+      viewer-docs-private-res:
+        paths: classpath:META-INF/swagger/views/swagger-ui/res
+        mapping: /viewer-docs/private/res/**
+      viewer-docs-private-spec:
+        paths: classpath:META-INF/swagger
+        mapping: /viewer-docs/private/swagger/**
+      viewer-docs-private:
+        paths: classpath:META-INF/swagger/views/swagger-ui/private
+        mapping: /viewer-docs/private/**
+  security:
+    authentication: bearer
+    oauth2:
+      enabled: false
+    endpoints:
+      login:
+        enabled: false
+      logout:
+        enabled: false
+    token:
+      jwt:
+        enabled: false # We check jwt on API Gateway, and we use custom public tokens
+      propagation:
+        enabled: true
+        header:
+          header-name: "Authorization"
+          enabled: true
+        service-id-regex: "(users-api|cases-api|tokens-api|accounts-api)"
+    intercept-url-map:
+      - access: isAnonymous()
+        pattern: /viewer-docs/**
+      - access: isAuthenticated()
+        pattern: /v1/**
+  http:
+    services:
+      users-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        http-version: HTTP_1_1
+        connection-pool-idle-timeout: 30s
+        connection-ttl: 5m
+        read-timeout: 10s
+        connect-timeout: 3s
+        max-connections: 20
+      tokens-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        http-version: HTTP_1_1
+        connection-pool-idle-timeout: 30s
+        connection-ttl: 5m
+        read-timeout: 10s
+        connect-timeout: 3s
+        max-connections: 20
+      accounts-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        http-version: HTTP_1_1
+        connection-pool-idle-timeout: 30s
+        connection-ttl: 5m
+        read-timeout: 10s
+        connect-timeout: 3s
+        max-connections: 20
+      cases-api:
+        urls:
+          - ${API_BASE_URL:`http://127.0.0.1:8000`}
+        http-version: HTTP_1_1
+        connection-pool-idle-timeout: 30s
+        connection-ttl: 5m
+        read-timeout: 10s
+        connect-timeout: 3s
+        max-connections: 20
+  serde:
+    serialization:
+      inclusion: ALWAYS
+  openapi:
+    enabled: true
+    security-schemes:
+      BearerAuth:
+        type: http
+        scheme: bearer
+        bearerFormat: JWT
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  s3:
+    bucket-name: ${S3_BUCKET_NAME:example-patient-viewer-files}
+
+regional-storage:
+  region-settings-table: ${REGION_SETTINGS_TABLE:viewer-region-settings}
+  client-cache:
+    ttl-minutes: ${REGION_CLIENT_CACHE_TTL_MINUTES:30}
+    max-connections-per-client: ${REGION_CLIENT_MAX_CONNECTIONS:50}
+  settings-cache:
+    ttl-minutes: ${REGION_SETTINGS_CACHE_TTL_MINUTES:1440}
+    max-size: ${REGION_SETTINGS_CACHE_MAX_SIZE:10000}
+
+app:
+  metadata:
+    service-name: ${NEW_RELIC_APP_NAME:patient-viewer-api}
+    service-version: "1.0.0"
+    environment: ${ENVIRONMENT:local}
+    host: ${HOST_INSTANCE_ID:unknown-host}
