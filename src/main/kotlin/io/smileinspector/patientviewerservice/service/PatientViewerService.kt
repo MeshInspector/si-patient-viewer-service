@@ -15,7 +15,6 @@ import jakarta.inject.Singleton
 open class PatientViewerService(
     private val tokenService: TokenService,
     private val caseFileService: CaseFileService,
-    private val userSecurityContext: UserSecurityContext,
     private val accessControlService: AccessControlService,
     private val casesService: CasesService,
 ) {
@@ -47,7 +46,7 @@ open class PatientViewerService(
         }
         val tokenData = tokenService.findByTokenId(uploadComplete.tokenId) ?: throw ObjectNotFoundException("Token not found: $uploadComplete.tokenId")
         if (tokenData.caseCode == null || tokenData.caseCode != caseCode) throw IllegalArgumentException("Illegal Access: Token ID does not match case code")
-        if (!accessControlService.hasRootPermission() && tokenData.accountUid != userSecurityContext.getAccountUid().toString()) {
+        if (!accessControlService.canAccessAccount(tokenData.accountUid)) {
             throw IllegalAccessException("Illegal Access: token does not belong to the current account")
         }
         if (tokenData.filePaths != null && tokenData.filePaths.toSet() != uploadComplete.filePaths.toSet()) throw IllegalArgumentException("Illegal Access: File paths do not match")
@@ -67,7 +66,7 @@ open class PatientViewerService(
         accessControlService.checkCaseRestriction(caseCode)
         val tokenClaims = tokenService.fetchCaseTokenClaims(caseCode) ?: throw ObjectNotFoundException("Case not found: $caseCode")
         logger.info { "tokenClaims retrieved: tokenId=${tokenClaims.tokenId}, caseCode=${tokenClaims.caseCode}" }
-        if (!accessControlService.hasRootPermission() && tokenClaims.accountUid != userSecurityContext.getAccountUid().toString()) {
+        if (!accessControlService.canAccessAccount(tokenClaims.accountUid)) {
             throw IllegalAccessException("Illegal Access: token does not belong to the current account")
         }
         if (tokenClaims.caseCode == null || tokenClaims.caseCode != caseCode) throw IllegalArgumentException("Illegal Access: Token ID does not match case code")

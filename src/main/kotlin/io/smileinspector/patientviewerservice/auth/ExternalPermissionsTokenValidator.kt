@@ -10,6 +10,7 @@ import io.smileinspector.patientviewerservice.client.dto.UserInfo
 import io.smileinspector.patientviewerservice.controller.internal.HEALTH_CHECK_PATH
 import io.smileinspector.patientviewerservice.service.ACCOUNT_NAME_ATTR
 import io.smileinspector.patientviewerservice.service.ACCOUNT_UID_ATTR
+import io.smileinspector.patientviewerservice.service.REGION_RESTRICTED_ACCESS_ATTR
 import io.smileinspector.patientviewerservice.service.RESTRICTED_CASE_CODE_ATTR
 import io.smileinspector.patientviewerservice.service.RESTRICTED_FILE_PATHS_ATTR
 import io.smileinspector.patientviewerservice.service.USER_DISABLED_ATTR
@@ -53,6 +54,7 @@ class ExternalPermissionsTokenValidator(private val usersService: UsersService) 
                 put(USER_DISABLED_ATTR, response.disabled)
                 put(ACCOUNT_UID_ATTR, response.accountUid)
                 put(ACCOUNT_NAME_ATTR, response.accountName)
+                put(REGION_RESTRICTED_ACCESS_ATTR, response.regionRestrictedAccess)
                 response.additionalRestrictions?.caseCode?.let { put(RESTRICTED_CASE_CODE_ATTR, it) }
                 response.additionalRestrictions?.filePaths?.let { put(RESTRICTED_FILE_PATHS_ATTR, it) }
             },

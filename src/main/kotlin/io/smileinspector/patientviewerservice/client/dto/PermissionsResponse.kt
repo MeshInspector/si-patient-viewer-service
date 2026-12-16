@@ -15,6 +15,7 @@ data class PermissionsResponse(
     val accountName: String,
     val permissions: List<Permission>,
     val additionalRestrictions: AdditionalRestrictions? = null,
+    val regionRestrictedAccess: Boolean = false,
 ) {
     @Serdeable
     @Introspected

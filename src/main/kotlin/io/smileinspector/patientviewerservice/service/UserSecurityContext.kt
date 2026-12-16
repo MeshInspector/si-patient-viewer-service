@@ -13,6 +13,7 @@ const val ACCOUNT_UID_ATTR = "accountUid"
 const val ACCOUNT_NAME_ATTR = "accountName"
 const val RESTRICTED_CASE_CODE_ATTR = "restrictedCaseCode"
 const val RESTRICTED_FILE_PATHS_ATTR = "restrictedFilePaths"
+const val REGION_RESTRICTED_ACCESS_ATTR = "regionRestrictedAccess"
 
 @Singleton
 open class UserSecurityContext(private val securityService: SecurityService) {
@@ -54,6 +55,14 @@ open class UserSecurityContext(private val securityService: SecurityService) {
             IllegalStateException("User is not authenticated")
         }
         return authentication.roles.contains(permission)
+    }
+
+    open fun isRegionRestricted(): Boolean {
+        val authentication = securityService.authentication.orElseThrow {
+            IllegalStateException("User is not authenticated")
+        }
+        return authentication.attributes[REGION_RESTRICTED_ACCESS_ATTR] == true &&
+            authentication.roles.contains(Permission.ROOT_ADMIN)
     }
 
     open fun hasRootPermission(): Boolean {
